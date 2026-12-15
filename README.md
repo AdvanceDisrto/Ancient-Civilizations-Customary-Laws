@@ -136,3 +136,19 @@ The repository's existing [MIT License](LICENSE) remains in place for repository
 ## Project principle
 
 **Preserve the record. Preserve its source. Preserve its context. Make uncertainty visible.**
+
+
+## CIH-governed knowledge infrastructure foundation
+
+A separate reference service now provides multi-source provenance, a hierarchical jurisdiction registry, immutable record revisions, human editorial review, a protected CIH qualification boundary, Ed25519 iReceipt™ signing/verification, accepted-only search, and SQLite backup checks.
+
+This is an executable local foundation—not a claim that a production CIH service, global gazetteer, internet-facing API, independent trust registry, or off-site replication network is deployed. See [Global Knowledge Infrastructure](docs/GLOBAL_KNOWLEDGE_INFRASTRUCTURE.md) and [API examples](docs/CIH_API_EXAMPLES.md).
+
+Run the reference service locally:
+
+```bash
+python -m pip install -r requirements.txt
+python knowledge_infrastructure.py serve --db knowledge.sqlite3 --host 127.0.0.1 --port 8080
+```
+
+Generate a development-only Ed25519 keypair with `python knowledge_infrastructure.py keygen`. Configure API tokens and the private-key path through environment secrets; never commit credentials or production signing keys. Public deployment requires TLS, hardened gateway controls, CIH identity verification, and independent key governance.
