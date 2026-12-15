@@ -392,15 +392,18 @@ def serve(db_path: str, host: str, port: int) -> None:
                 if self.path.startswith("/v1/records/") and self.path.endswith("/cih"):
                     if not self.auth(cih_token):
                         return json_response(self, 401, {"error": "unauthorized"})
+                    if item.get("decision") == "ACCEPTED":
+                        if not private_key:
+                            return json_response(self, 503, {"error": "receipt_signing_key_unavailable"})
+                        signing_key = serialization.load_pem_private_key(Path(private_key).read_bytes(), password=None)
+                        if not isinstance(signing_key, Ed25519PrivateKey):
+                            return json_response(self, 503, {"error": "receipt_signing_key_invalid"})
                     rid = self.path.split("/")[3]
                     result = cih_qualify(db, rid, int(item["revision"]), item["decision"],
                                          item["policy_version"], item.get("reason_codes", []),
                                          item["authority_ref"])
                     receipt = None
                     if result["receipt_payload"] is not None:
-                        if not private_key:
-                            return json_response(self, 503, {"error": "receipt_signing_key_unavailable",
-                                                             "state": "ACCEPTED_NO_RECEIPT"})
                         receipt = sign_receipt(db, result["receipt_payload"], private_key)
                     result["receipt_payload"] = None
                     result["receipt"] = receipt
@@ -440,9 +443,16 @@ def main() -> None:
     p.add_argument("--public", default="ireceipt-ed25519-public.pem")
     p = sub.add_parser("backup"); p.add_argument("--db", default="knowledge.sqlite3")
     p.add_argument("--out", required=True)
+    p = sub.add_parser("verify"); p.add_argument("receipt_json")
     args = parser.parse_args()
     if args.command == "keygen":
         generate_keypair(args.private, args.public)
+    elif args.command == "verify":
+        receipt = json.loads(Path(args.receipt_json).read_text(encoding="utf-8"))
+        valid = verify_receipt(receipt)
+        print(json.dumps({"valid": valid, "algorithm": receipt.get("algorithm")}, indent=2))
+        if not valid:
+            raise SystemExit(1)
     elif args.command == "backup":
         db = connect(args.db)
         try: print(json.dumps(backup_database(db, args.out), indent=2))
