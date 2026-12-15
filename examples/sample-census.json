@@ -1,0 +1,13 @@
+{
+  "jurisdiction_id": "example-census",
+  "civilization_name": "Example fixture — not a historical assertion",
+  "era": "Synthetic test fixture",
+  "kind": "CENSUS",
+  "title": "Sample census row (synthetic)",
+  "text": "Synthetic fixture for testing ingestion only; not a historical population claim.",
+  "source_url": "https://example.org/fixtures/sample-census",
+  "source_license": "TEST FIXTURE ONLY — not a reusable historical source",
+  "as_of": "2026-12-14",
+  "target_year": -100,
+  "population": 1200
+}
