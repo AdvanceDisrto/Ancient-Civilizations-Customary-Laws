@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Current ledger.py ingest payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "jurisdiction_id",
+    "civilization_name",
+    "era",
+    "kind",
+    "title",
+    "text",
+    "source_url",
+    "source_license",
+    "as_of"
+  ],
+  "properties": {
+    "jurisdiction_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "civilization_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "era": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "LAW",
+        "CENSUS"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_url": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "source_license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "minLength": 1
+    },
+    "start_year": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "end_year": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "target_year": {
+      "type": "integer"
+    },
+    "population": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "CENSUS"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "target_year"
+        ]
+      }
+    }
+  ]
+}
