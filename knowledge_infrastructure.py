@@ -94,7 +94,20 @@ def validate_submission(item: dict) -> None:
     required = ("jurisdiction", "title", "record_type", "period", "language", "content", "sources", "rights")
     if not isinstance(item, dict) or any(k not in item for k in required):
         raise ValueError("missing required contribution fields")
-    for key in ("jurisdiction", "title", "record_type", "period", "language", "content"):
+    jurisdiction = item["jurisdiction"]
+    if isinstance(jurisdiction, str):
+        if not jurisdiction.strip():
+            raise ValueError("jurisdiction must be a non-empty string")
+    elif isinstance(jurisdiction, dict):
+        if not isinstance(jurisdiction.get("name"), str) or not jurisdiction["name"].strip():
+            raise ValueError("jurisdiction.name must be a non-empty string")
+        if jurisdiction.get("parent_id") is not None and not isinstance(jurisdiction["parent_id"], str):
+            raise ValueError("jurisdiction.parent_id must be a string")
+        if not isinstance(jurisdiction.get("metadata", {}), dict):
+            raise ValueError("jurisdiction.metadata must be an object")
+    else:
+        raise ValueError("jurisdiction must be a name or object")
+    for key in ("title", "record_type", "period", "language", "content"):
         if not isinstance(item[key], str) or not item[key].strip():
             raise ValueError(f"{key} must be a non-empty string")
     if item["record_type"] not in RECORD_TYPES:
