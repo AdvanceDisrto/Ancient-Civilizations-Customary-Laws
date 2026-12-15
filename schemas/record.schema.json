@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Historical record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "revision",
+    "title",
+    "record_type",
+    "community_or_jurisdiction",
+    "period",
+    "language",
+    "sources",
+    "rights",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "record_type": {
+      "enum": [
+        "law",
+        "custom",
+        "rule",
+        "census",
+        "translation",
+        "interpretation",
+        "other"
+      ]
+    },
+    "community_or_jurisdiction": {
+      "type": "string",
+      "minLength": 1
+    },
+    "period": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "citation",
+          "locator",
+          "kind"
+        ],
+        "properties": {
+          "citation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "primary",
+              "secondary",
+              "oral",
+              "other"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "rights": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "SUBMITTED",
+        "HOLD",
+        "REJECTED",
+        "ACCEPTED",
+        "DISPUTED",
+        "SUPERSEDED"
+      ]
+    },
+    "uncertainty": {
+      "type": "string"
+    },
+    "ai_assistance": {
+      "type": "boolean"
+    },
+    "related_records": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
