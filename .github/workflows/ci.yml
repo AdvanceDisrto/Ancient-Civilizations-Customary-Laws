@@ -1,0 +1,54 @@
+name: Repository CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile Python
+        run: python -m compileall -q ledger.py tests
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate JSON documents
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for path in sorted([*Path("schemas").glob("*.json"), *Path("examples").glob("*.json")]):
+              with path.open(encoding="utf-8") as stream:
+                  json.load(stream)
+              print(f"JSON PASS: {path}")
+          PY
+      - name: Exercise both example ingestion paths
+        run: |
+          python - <<'PY'
+          import json, subprocess, sys, tempfile
+          from pathlib import Path
+          with tempfile.TemporaryDirectory() as tmp:
+              db = str(Path(tmp) / "ci.sqlite3")
+              for fixture in ("sample-law.json", "sample-census.json"):
+                  subprocess.run(
+                      [sys.executable, "ledger.py", "--db", db, "ingest", f"examples/{fixture}"],
+                      check=True,
+                  )
+              result = subprocess.run(
+                  [sys.executable, "ledger.py", "--db", db, "summary"],
+                  check=True, capture_output=True, text=True,
+              )
+              counts = json.loads(result.stdout)
+              assert counts == {"LAW": 1, "CENSUS": 1}, counts
+              print("EXAMPLE INGESTION PASS:", counts)
+          PY
