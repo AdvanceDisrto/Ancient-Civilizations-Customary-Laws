@@ -20,14 +20,20 @@ jobs:
           python-version: "3.12"
       - name: Compile Python
         run: python -m compileall -q ledger.py tests
-      - name: Run unit tests
-        run: python -m unittest discover -s tests -v
+      - name: Run unit and quality-gate tests
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee test-output.txt
       - name: Validate JSON documents
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
-          for path in sorted([*Path("schemas").glob("*.json"), *Path("examples").glob("*.json")]):
+          paths = sorted([*Path("schemas").glob("*.json"), *Path("examples").glob("*.json")])
+          if not paths:
+              raise SystemExit("No schemas or example fixtures found")
+          for path in paths:
               with path.open(encoding="utf-8") as stream:
                   json.load(stream)
               print(f"JSON PASS: {path}")
@@ -40,15 +46,23 @@ jobs:
           with tempfile.TemporaryDirectory() as tmp:
               db = str(Path(tmp) / "ci.sqlite3")
               for fixture in ("sample-law.json", "sample-census.json"):
-                  subprocess.run(
-                      [sys.executable, "ledger.py", "--db", db, "ingest", f"examples/{fixture}"],
-                      check=True,
-                  )
+                  command = [sys.executable, "ledger.py", "--db", db, "ingest", f"examples/{fixture}"]
+                  subprocess.run(command, check=True)
+                  retry = subprocess.run(command, check=True, capture_output=True, text=True)
+                  assert json.loads(retry.stdout)["inserted"] is False, retry.stdout
               result = subprocess.run(
                   [sys.executable, "ledger.py", "--db", db, "summary"],
                   check=True, capture_output=True, text=True,
               )
               counts = json.loads(result.stdout)
               assert counts == {"LAW": 1, "CENSUS": 1}, counts
-              print("EXAMPLE INGESTION PASS:", counts)
+              print("END-TO-END INGESTION + IDEMPOTENT RETRY PASS:", counts)
           PY
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repository-ci-evidence
+          path: test-output.txt
+          if-no-files-found: warn
+          retention-days: 14
