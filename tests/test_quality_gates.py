@@ -98,7 +98,7 @@ class QualityGateTests(unittest.TestCase):
         for name, expected_kind in (("sample-law.json", "LAW"), ("sample-census.json", "CENSUS")):
             payload = json.loads((ROOT / "examples" / name).read_text(encoding="utf-8"))
             self.assertEqual(payload["kind"], expected_kind)
-            self.assertIn("Synthetic", payload["civilization_name"])
+            self.assertIn("not a historical assertion", payload["civilization_name"])
             self.assertIn("TEST FIXTURE ONLY", payload["source_license"])
             self.assertTrue(ingest(self.db, payload)["inserted"])
         self.assertEqual(summary(self.db), {"LAW": 1, "CENSUS": 1})
