@@ -1,0 +1,11 @@
+{
+  "jurisdiction_id": "example-babylon",
+  "civilization_name": "Example fixture — not a historical assertion",
+  "era": "Synthetic test fixture",
+  "kind": "LAW",
+  "title": "Sample property rule (synthetic)",
+  "text": "This is synthetic test text. It does not describe an actual Babylonian law.",
+  "source_url": "https://example.org/fixtures/sample-law",
+  "source_license": "TEST FIXTURE ONLY — not a reusable historical source",
+  "as_of": "2026-12-14"
+}
