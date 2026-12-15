@@ -359,6 +359,9 @@ def serve(db_path: str, host: str, port: int) -> None:
             try:
                 if parsed.path.startswith("/v1/records/"):
                     result = get_record(db, parsed.path.rsplit("/", 1)[-1])
+                    # Pending, held and rejected submissions are not public records.
+                    if result and result["state"] != "ACCEPTED":
+                        result = None
                     json_response(self, 200 if result else 404, result or {"error": "not_found"})
                 elif parsed.path == "/v1/search":
                     params = parse_qs(parsed.query)
